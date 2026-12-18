@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, BatteryCharging, CarFront, ChevronRight, House, MapPin, Menu, MessageCircle, Navigation, Phone, ShieldCheck, Store, X, Zap } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, BatteryCharging, CarFront, ChevronRight, House, MapPin, Menu, MessageCircle, Navigation, Phone, ShieldCheck, Store, Sun, X, Zap } from 'lucide-react'
 import { motion, MotionConfig } from 'motion/react'
 
 const phone = '+91 98950 86482'
@@ -14,25 +14,32 @@ const directions = `https://www.google.com/maps/dir/?api=1&destination=${place}`
 const whatsapp = (message = 'Hello Shaji Battery House, I’d like to enquire about your batteries and power backup solutions.') => `https://wa.me/919895086482?text=${encodeURIComponent(message)}`
 const image = (file: string) => `/images/${file}`
 const nav = [['Home', 'home'], ['About Us', 'about'], ['Products', 'products'], ['Brands', 'brands'], ['Contact', 'contact']]
-const filters = ['All Products', 'Vehicle Batteries', 'Tubular Batteries', 'Home UPS', 'Online UPS'] as const
+const filters = ['All Products', 'Vehicle Batteries', 'Tubular Batteries', 'Home UPS', 'Online UPS', 'Solar Solutions'] as const
 type Filter = typeof filters[number]
 
-const categories = [
+const categories: { name: string; description: string; filter: Filter; badge?: string }[] = [
   { name: 'Car Batteries', description: 'Dependable starting power for hatchbacks, sedans and SUVs.', filter: filters[1] },
   { name: 'Two-Wheeler Batteries', description: 'Compact, reliable batteries for motorcycles and scooters.', filter: filters[1] },
   { name: 'Commercial Vehicle Batteries', description: 'Heavy-duty starting power for trucks and commercial fleets.', filter: filters[1] },
   { name: 'Tubular Batteries', description: 'Deep-cycle batteries designed for inverter power backup.', filter: filters[2] },
   { name: 'Home UPS', description: 'Keep essential appliances running when the power goes out.', filter: filters[3] },
   { name: 'Online UPS', description: 'Continuous backup for sensitive equipment and business needs.', filter: filters[4] },
+  { name: 'On-Grid Solar', description: 'Grid-tied solar systems eligible for up to ₹78,000 government subsidy.', filter: filters[5], badge: 'Up to ₹78,000 Subsidy' },
+  { name: 'Off-Grid Solar', description: 'Independent solar power with battery backup for uninterrupted energy.', filter: filters[5] },
+  { name: 'Solar Panels & Inverters', description: 'Complete solar solutions for homes, shops and commercial buildings.', filter: filters[5] },
 ]
 
-const products = [
+const products: { brand: string; name: string; category: number; badge?: string }[] = [
   { brand: 'AMARON', name: 'Amaron FLO', category: 0 },
   { brand: 'EXIDE', name: 'Exide Xplore', category: 1 },
   { brand: 'BOSCH', name: 'Bosch Commercial Vehicle Battery', category: 2 },
   { brand: 'EXIDE', name: 'Exide Inva Tubular', category: 3 },
   { brand: 'LUMINOUS', name: 'Luminous Eco Volt Neo', category: 4 },
   { brand: 'MICROTEK', name: 'Microtek Online UPS', category: 5 },
+  { brand: 'TATA POWER SOLAR', name: 'Tata Power On-Grid Solar', category: 6, badge: '₹78,000 Subsidy' },
+  { brand: 'V-GUARD', name: 'V-Guard Off-Grid Solar', category: 7 },
+  { brand: 'LUMINOUS', name: 'Luminous Solar Power System', category: 8 },
+  { brand: 'MICROTEK', name: 'Microtek Solar PCU', category: 7 },
 ]
 
 const brands = [
@@ -41,12 +48,15 @@ const brands = [
   { name: 'BOSCH', file: 'bosch.webp' },
   { name: 'MICROTEK', file: 'microtek.svg' },
   { name: 'LUMINOUS', file: 'luminous.svg' },
+  { name: 'V-GUARD', file: 'vguard.svg' },
+  { name: 'TATA POWER SOLAR', file: 'tata.svg' },
 ]
 
 const solutions = [
   { icon: CarFront, title: 'Automotive Power', description: 'Battery solutions for different vehicle categories.', filter: filters[1] },
   { icon: House, title: 'Home Power Backup', description: 'Tubular batteries and home UPS systems.', filter: filters[3] },
   { icon: Zap, title: 'Business Power Backup', description: 'Online UPS solutions for commercial requirements.', filter: filters[4] },
+  { icon: Sun, title: 'Solar Power Solutions', description: 'On-Grid (up to ₹78,000 subsidy), Off-Grid & complete solar systems.', filter: filters[5] },
 ]
 
 const shell = 'mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12'
@@ -192,7 +202,12 @@ export default function App() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category, index) => <article key={category.name} className="group flex flex-col overflow-hidden rounded-xl border border-[#dce2e9] bg-white transition-shadow hover:shadow-lg">
               <div className="aspect-[1.95] overflow-hidden bg-mist"><Photo file={`product-${index}.webp`} alt={category.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /></div>
-              <div className="flex flex-1 flex-col px-5 pt-5 pb-3 sm:px-6"><h3 className="text-xl leading-tight font-extrabold text-navy">{category.name}</h3><p className="mt-2 mb-2 flex-1 text-sm leading-6 text-steel">{category.description}</p>
+              <div className="flex flex-1 flex-col px-5 pt-5 pb-3 sm:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xl leading-tight font-extrabold text-navy">{category.name}</h3>
+                  {category.badge && <span className="inline-flex items-center rounded-full border border-yellow bg-[#fff5d4] px-2.5 py-0.5 text-xs font-bold text-navy">{category.badge}</span>}
+                </div>
+                <p className="mt-2 mb-2 flex-1 text-sm leading-6 text-steel">{category.description}</p>
                 <a href="#featured" onClick={() => selectFilter(category.filter, index)} aria-label={`Explore ${category.name}`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold text-navy hover:underline">Explore Products <ArrowRight size={16} /></a>
               </div>
             </article>)}
@@ -211,7 +226,12 @@ export default function App() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {displayed.map((product) => <article key={product.name} className="group flex flex-col overflow-hidden rounded-xl border border-[#dce2e9] bg-white">
               <div className="aspect-[2.2] overflow-hidden bg-mist"><Photo file={`product-${product.category}.webp`} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /></div>
-              <div className="flex flex-1 flex-col p-5"><p className="text-xs font-bold tracking-[0.13em] text-steel">{product.brand}</p><h3 className="mt-2 text-xl font-extrabold text-navy">{product.name}</h3><p className="mt-1.5 mb-4 flex-1 text-sm text-steel">{categories[product.category].name}</p>
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold tracking-[0.13em] text-steel">{product.brand}</p>
+                  {product.badge && <span className="inline-flex items-center rounded-full border border-yellow bg-[#fff5d4] px-2.5 py-0.5 text-xs font-bold text-navy">{product.badge}</span>}
+                </div>
+                <h3 className="mt-2 text-xl font-extrabold text-navy">{product.name}</h3><p className="mt-1.5 mb-4 flex-1 text-sm text-steel">{categories[product.category].name}</p>
                 <div className="flex gap-2"><a href="#enquiry" onClick={() => enquire(product)} className={`${yellow} flex-1`}>Enquire Now</a><a href={whatsapp(`Hello Shaji Battery House, I'd like to enquire about ${product.name}.`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${product.name} on WhatsApp`} className={`${outline} min-w-11 px-3`}><MessageCircle size={19} /></a></div>
               </div>
             </article>)}
@@ -221,13 +241,13 @@ export default function App() {
       <section id="about" className="bg-white py-14 lg:py-22">
         <div className={`${shell} grid items-center gap-8 lg:grid-cols-2 lg:gap-16`}>
           <div className="relative overflow-hidden rounded-2xl"><Photo file="editorial-0.webp" alt="Illustrative battery showroom with automotive and backup batteries on display" className="aspect-[1.42] w-full object-cover" /><span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-lg bg-navy px-4 py-3 text-sm font-semibold text-white"><Store size={17} className="text-yellow" /> Ponnani, Kerala</span></div>
-          <div><SectionHeading label="About Us" title="Your Trusted Power Solutions Destination in Ponnani" /><p className="mt-5 max-w-lg text-base leading-7 text-steel">Shaji Battery House offers a range of vehicle batteries, tubular batteries, home UPS and online UPS systems from leading brands, helping customers find suitable power solutions for vehicles, homes and businesses.</p><a href="#contact" className={`${yellow} mt-6`}>Contact Us <ArrowRight size={17} /></a></div>
+          <div><SectionHeading label="About Us" title="Your Trusted Power Solutions Destination in Ponnani" /><p className="mt-5 max-w-lg text-base leading-7 text-steel">Shaji Battery House offers a range of vehicle batteries, tubular batteries, home UPS, online UPS and solar power systems (On-Grid with up to ₹78,000 subsidy &amp; Off-Grid) from leading brands, helping customers find suitable power solutions for vehicles, homes and businesses.</p><a href="#contact" className={`${yellow} mt-6`}>Contact Us <ArrowRight size={17} /></a></div>
         </div>
       </section>
       <section className="bg-navy py-14 lg:py-20">
         <div className={shell}>
           <SectionHeading label="Power Solutions" title="Power for the road, home and work" light />
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {solutions.map(({ icon: Icon, title, description, filter: next }, index) => <a key={title} href="#featured" onClick={() => selectFilter(next)} className="group relative isolate flex min-h-[280px] flex-col justify-end overflow-hidden rounded-xl bg-[#223452] p-5 text-white transition-colors hover:text-yellow lg:min-h-[330px] lg:p-6">
               <Photo file={`editorial-${index + 1}.webp`} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#0c172a_0%,#0c172af5_26%,#0c172a00_100%)]" />
               <Icon size={23} className="mb-3 text-yellow" /><span className="flex items-center justify-between gap-2 font-display text-xl font-extrabold lg:text-2xl">{title}<ArrowUpRight size={19} className="shrink-0" /></span><span className="mt-2 text-sm leading-6 text-white">{description}</span>
