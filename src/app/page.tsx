@@ -13,6 +13,7 @@ const place = encodeURIComponent('Shaji Battery House, C K Center, C V Junction,
 const directions = `https://www.google.com/maps/dir/?api=1&destination=${place}`
 const whatsapp = (message = 'Hello Shaji Battery House, I’d like to enquire about your batteries and power backup solutions.') => `https://wa.me/919895086482?text=${encodeURIComponent(message)}`
 const image = (file: string) => `/images/${file}`
+const video = (file: string) => `/video/${file}`
 const nav = [['Home', 'home'], ['About Us', 'about'], ['Products', 'products'], ['Brands', 'brands'], ['Contact', 'contact']]
 const filters = ['All Products', 'Vehicle Batteries', 'Tubular Batteries', 'Home UPS', 'Online UPS', 'Solar Solutions'] as const
 type Filter = typeof filters[number]
@@ -57,6 +58,41 @@ const solutions = [
   { icon: House, title: 'Home Power Backup', description: 'Tubular batteries and home UPS systems.', filter: filters[3] },
   { icon: Zap, title: 'Business Power Backup', description: 'Online UPS solutions for commercial requirements.', filter: filters[4] },
   { icon: Sun, title: 'Solar Power Solutions', description: 'On-Grid (up to ₹78,000 subsidy), Off-Grid & complete solar systems.', filter: filters[5] },
+]
+
+const productVideos = [
+  {
+    title: 'Vion LFP 12320 (200Ah)',
+    tag: 'LITHIUM-ION BATTERY',
+    spec: '12.8V · 200Ah · Smart BMS · 60-Month Warranty',
+    file: 'vion-lfp-200ah.mp4',
+    poster: 'vion-lfp-200ah.webp',
+    category: 'Home UPS',
+  },
+  {
+    title: 'Vion PowerStack 2.0 (2400VA)',
+    tag: 'HYBRID SOLAR PCU',
+    spec: '25.6V 100Ah LFP · 2-in-1 Integrated · Solar Ready',
+    file: 'vion-powerstack-2.mp4',
+    poster: 'vion-powerstack-2.webp',
+    category: 'Solar Panels & Inverters',
+  },
+  {
+    title: 'Vion LFP 12160 (100Ah)',
+    tag: 'LITHIUM-ION BATTERY',
+    spec: '12.8V · 100Ah · Wall Mountable · 3000+ Cycles',
+    file: 'vion-lfp-100ah.mp4',
+    poster: 'vion-lfp-100ah.webp',
+    category: 'Home UPS',
+  },
+  {
+    title: 'Vion PowerStack 1.0 (1100VA)',
+    tag: '2-IN-1 SOLAR INVERTER',
+    spec: '12.8V 100Ah LFP · Compact Wall Mount · Zero Maintenance',
+    file: 'vion-powerstack-1.mp4',
+    poster: 'vion-powerstack-1.webp',
+    category: 'Off-Grid Solar',
+  },
 ]
 
 const shell = 'mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12'
@@ -252,6 +288,29 @@ export default function App() {
               <Photo file={`editorial-${index + 1}.webp`} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#0c172a_0%,#0c172af5_26%,#0c172a00_100%)]" />
               <Icon size={23} className="mb-3 text-yellow" /><span className="flex items-center justify-between gap-2 font-display text-xl font-extrabold lg:text-2xl">{title}<ArrowUpRight size={19} className="shrink-0" /></span><span className="mt-2 text-sm leading-6 text-white">{description}</span>
             </a>)}
+          </div>
+        </div>
+      </section>
+      <section id="videos" className="bg-white py-14 lg:py-20">
+        <div className={shell}>
+          <SectionHeading label="Product Showcase" title="See our lithium & solar systems in action" description="Explore compact, maintenance-free lithium batteries and integrated solar backup systems available at Shaji Battery House." />
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {productVideos.map((item) => <article key={item.file} className="flex flex-col overflow-hidden rounded-xl border border-[#dce2e9] bg-white shadow-xs">
+              <div className="aspect-[9/16] bg-[#0a172a]">
+                <video controls playsInline preload="metadata" poster={video(item.poster)} className="h-full w-full object-cover">
+                  <source src={video(item.file)} type="video/mp4" />
+                </video>
+              </div>
+              <div className="flex flex-1 flex-col p-4">
+                <p className="text-[11px] font-bold tracking-[0.13em] text-steel">{item.tag}</p>
+                <h3 className="mt-1.5 text-lg font-extrabold text-navy">{item.title}</h3>
+                <p className="mt-1 mb-4 flex-1 text-xs leading-5 text-steel">{item.spec}</p>
+                <div className="flex gap-2">
+                  <a href="#enquiry" onClick={() => { setFormCategory(item.category); setMessage(`I'd like to enquire about ${item.title}. Please share price and availability.`); setEnquiryLink('') }} className={`${yellow} flex-1`}>Enquire Now</a>
+                  <a href={whatsapp(`Hello Shaji Battery House, I'd like to enquire about ${item.title}.`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${item.title} on WhatsApp`} className={`${outline} min-w-11 px-3`}><MessageCircle size={18} /></a>
+                </div>
+              </div>
+            </article>)}
           </div>
         </div>
       </section>
